@@ -1,21 +1,17 @@
 <?php
 
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\HomeController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/', fn () => redirect()->route('home'));
 
+Auth::routes(['register' => false]);
 
-Route::get('/', function () {
-    return view('home');
-});
+Route::middleware('auth')->group(function () {
+    Route::get('/home', [HomeController::class, 'index'])->name('home');
 
-Route::get('/about', function () {
-    return view('about');
-});
-
-Route::get('/blog', function () {
-    return view('blog');
-});
-
-Route::get('/contact', function () {
-    return view('contact');
+    Route::resource('categories', CategoryController::class)->except('show');
+    
 });
