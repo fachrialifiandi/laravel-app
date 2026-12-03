@@ -6,6 +6,8 @@ use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\FruitController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\SaleController;
 
 Route::get('/', fn () => redirect()->route('home'));
 
@@ -16,4 +18,9 @@ Route::middleware('auth')->group(function () {
     Route::resource('/categories', CategoryController::class)->except('show');
     Route::resource('suppliers', SupplierController::class)->except('show');
     Route::resource('fruits', FruitController::class)->except('show');
+    Route::resource('purchases', PurchaseController::class)
+    ->only(['index', 'create', 'store', 'destroy']);
+
+    Route::resource('sales', SaleController::class)
+    ->only(['index', 'create', 'store', 'destroy']);
 });

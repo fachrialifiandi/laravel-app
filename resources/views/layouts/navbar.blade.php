@@ -1,12 +1,14 @@
 @php
     $menus = [
-        ['Dashboard', 'home', 'home'],
-        ['Kategori', 'categories.index', 'categories.*'],
-        ['Supplier', 'suppliers.index', 'suppliers.*'],
-        ['Buah', 'fruits.index', 'fruits.*'],
-        ['Pembelian', 'purchases.index', 'purchases.*'],
-        ['Penjualan', 'sales.index', 'sales.*'],
+        ['Dashboard', 'home', 'home', false],
+        ['Kategori', 'categories.index', 'categories.*', false],
+        ['Supplier', 'suppliers.index', 'suppliers.*', false],
+        ['Buah', 'fruits.index', 'fruits.*', false],
+        ['Pembelian', 'purchases.index', 'purchases.*', true],
+        ['Penjualan', 'sales.index', 'sales.*', false],
     ];
+
+    $isAdmin = auth()->user()?->role === 'admin';
 @endphp
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-success">
@@ -24,9 +26,8 @@
         <div class="collapse navbar-collapse" id="navbarMenu">
             @auth
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    @foreach ($menus as [$label, $routeName, $pattern])
-                        {{-- Route::has() mencegah error kalau route belum dibuat --}}
-                        @if (Route::has($routeName))
+                    @foreach ($menus as [$label, $routeName, $pattern, $adminOnly])
+                        @if (Route::has($routeName) && (! $adminOnly || $isAdmin))
                             <li class="nav-item">
                                 <a class="nav-link {{ request()->routeIs($pattern) ? 'active fw-semibold' : '' }}"
                                    href="{{ route($routeName) }}">{{ $label }}</a>
