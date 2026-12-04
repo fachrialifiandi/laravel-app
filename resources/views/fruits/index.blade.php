@@ -5,9 +5,11 @@
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="mb-0">Data buah</h4>
-        <a href="{{ route('fruits.create') }}" class="btn btn-success btn-sm">
-            <i class="bi bi-plus-lg"></i> Tambah buah
-        </a>
+        @can('admin')
+            <a href="{{ route('fruits.create') }}" class="btn btn-success btn-sm">
+                <i class="bi bi-plus-lg"></i> Tambah buah
+            </a>
+        @endcan
     </div>
 
     <form action="{{ route('fruits.index') }}" method="GET" class="input-group mb-3">
@@ -30,7 +32,9 @@
                     <th>Kategori</th>
                     <th class="text-end">Harga</th>
                     <th class="text-center">Stok</th>
-                    <th style="width: 130px;">Aksi</th>
+                    @can('admin')
+                        <th style="width: 130px;">Aksi</th>
+                    @endcan
                 </tr>
             </thead>
             <tbody>
@@ -46,23 +50,25 @@
                                 <span class="badge text-bg-danger">Menipis</span>
                             @endif
                         </td>
-                        <td>
-                            <a href="{{ route('fruits.edit', $fruit) }}" class="btn btn-sm btn-warning">
-                                <i class="bi bi-pencil"></i>
-                            </a>
-                            <form action="{{ route('fruits.destroy', $fruit) }}" method="POST" class="d-inline"
-                                  onsubmit="return confirm('Yakin hapus buah ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-danger">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </form>
-                        </td>
+                        @can('admin')
+                            <td>
+                                <a href="{{ route('fruits.edit', $fruit) }}" class="btn btn-sm btn-warning">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form action="{{ route('fruits.destroy', $fruit) }}" method="POST" class="d-inline"
+                                      onsubmit="return confirm('Yakin hapus buah ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        @endcan
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="text-center text-muted py-4">Belum ada data buah.</td>
+                        <td colspan="{{ auth()->user()->can('admin') ? 6 : 5 }}" class="text-center text-muted py-4">Belum ada data buah.</td>
                     </tr>
                 @endforelse
             </tbody>

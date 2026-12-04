@@ -15,12 +15,22 @@ Auth::routes(['register' => false]);
 
 Route::middleware('auth')->group(function () {
     Route::get('/home', [HomeController::class, 'index'])->name('home');
-    Route::resource('/categories', CategoryController::class)->except('show');
-    Route::resource('suppliers', SupplierController::class)->except('show');
-    Route::resource('fruits', FruitController::class)->except('show');
-    Route::resource('purchases', PurchaseController::class)
-    ->only(['index', 'create', 'store', 'destroy']);
+    Route::resource('categories', CategoryController::class)->only(['index']);
+    Route::resource('suppliers', SupplierController::class)->only(['index']);
+    Route::resource('fruits', FruitController::class)->only(['index']);
+    Route::resource('sales', SaleController::class)
+        ->only(['index', 'create', 'store', 'destroy']);
 
     Route::resource('sales', SaleController::class)
     ->only(['index', 'create', 'store', 'destroy']);
+
+
+    Route::middleware('can:admin')->group(function () {
+        Route::resource('categories', CategoryController::class)->except(['index', 'show']);
+        Route::resource('suppliers', SupplierController::class)->except(['index', 'show']);
+        Route::resource('fruits', FruitController::class)->except(['index', 'show']);
+        
+        Route::resource('purchases', PurchaseController::class)
+            ->only(['index', 'create', 'store', 'destroy']);
+    });
 });

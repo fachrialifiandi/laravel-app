@@ -1,62 +1,108 @@
-# laravel-app
+# Kelola Buah
 
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+Aplikasi web pengelolaan stok toko buah berbasis Laravel.
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## Deskripsi
 
-## About Laravel
+Kelola Buah membantu toko buah mencatat data buah, kategori, dan supplier, serta memantau
+keluar-masuk stok. Stok bertambah otomatis saat pembelian dicatat dan berkurang otomatis saat
+penjualan dicatat, sehingga stok tidak perlu dihitung manual dan setiap perubahannya punya riwayat.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Login / logout** (authentication). Halaman aplikasi hanya bisa diakses setelah login.
+- **Hak akses berdasarkan peran (authorization)**: pengguna dibedakan menjadi **Admin** dan **Kasir**.
+  Admin dapat mengakses seluruh fitur. Kasir hanya mendapat akses penuh ke fitur Penjualan tidak memiliki akses Pembelian dan fitur lainnya hanya read-only. Akses yang tidak diizinkan
+  ditolak di sisi server (HTTP 403), bukan hanya disembunyikan dari menu.
+- **CRUD Kategori** (nama unik, tidak bisa dihapus jika masih dipakai buah).
+- **CRUD Supplier** (validasi format nomor telepon).
+- **CRUD Buah** (dropdown kategori, pencarian nama, penanda stok menipis).
+- **Pembelian (stok masuk)**: catat, lihat, dan hapus. Stok bertambah otomatis.
+- **Penjualan (stok keluar)**: catat, lihat, dan hapus. Stok berkurang otomatis dan ditolak jika stok tidak cukup.
+- **Validasi input** pada semua form, dan **CSRF protection** pada semua form.
+- Transaksi database (`DB::transaction`) agar data transaksi dan stok selalu konsisten.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Teknologi yang Digunakan
 
-## Learning Laravel
+- PHP 8.3
+- Laravel 13 (Routing, Controller, Eloquent ORM, Migration, Seeder, Blade)
+- MySQL / MariaDB
+- Bootstrap 5.3 dan Bootstrap Icons (via CDN)
+- Laravel UI (authentication)
+- Git dan GitHub
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Struktur Database
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Tabel | Keterangan |
+|---|---|
+| `users` | Pengguna aplikasi (kolom `role`: admin / kasir) |
+| `categories` | Kategori buah |
+| `suppliers` | Pemasok buah |
+| `fruits` | Data buah, harga, satuan, dan stok (relasi ke `categories`) |
+| `purchases` | Pembelian / stok masuk (relasi ke `fruits`, `suppliers`, `users`) |
+| `sales` | Penjualan / stok keluar (relasi ke `fruits`, `users`) |
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+Ringkasan relasi: satu kategori memiliki banyak buah; satu buah, supplier, dan user dapat
+memiliki banyak pembelian; satu buah dan user dapat memiliki banyak penjualan.
 
-## Agentic Development
+## Cara Menjalankan Aplikasi
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+**Prasyarat:** PHP 8.3 ke atas, Composer, MySQL/MariaDB, dan Git. (Node.js/npm **tidak diperlukan**
+karena Bootstrap dimuat lewat CDN, jadi perlu koneksi internet saat membuka aplikasi.)
 
-```bash
-composer require laravel/boost --dev
+1. Clone repository
 
-php artisan boost:install
-```
+   ```bash
+   git clone https://github.com/USERNAME/NAMA-REPO.git
+   cd NAMA-REPO
+   ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+2. Install dependency
 
-## Contributing
+   ```bash
+   composer install
+   ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+3. Salin file environment dan buat application key
 
-## Code of Conduct
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+   (Di Windows PowerShell: `copy .env.example .env`)
 
-## Security Vulnerabilities
+4. Buat database kosong bernama `kelola_buah` (lewat phpMyAdmin / HeidiSQL), lalu sesuaikan
+   bagian database di file `.env`:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=kelola_buah
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
 
-## License
+5. Jalankan migration dan seeder
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+   ```bash
+   php artisan migrate:fresh --seed
+   ```
 
-# laravel-app
+6. Jalankan aplikasi
+
+   ```bash
+   php artisan serve
+   ```
+
+   Buka `http://127.0.0.1:8000` di browser.
+
+## Akun Demo
+
+Dibuat otomatis oleh seeder (khusus untuk pengembangan dan penilaian):
+
+| Role | Email | Password | Hak Akses |
+|---|---|---|
+| Admin | `admin@example.com` | `admin12345` |[semua fitur]|
+| Kasir | `kasir@example.com` | `kasir12345` |[full acces pada fitur pembelian, lainnya hanya read dan no access]|
