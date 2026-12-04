@@ -103,6 +103,6 @@ karena Bootstrap dimuat lewat CDN, jadi perlu koneksi internet saat membuka apli
 Dibuat otomatis oleh seeder (khusus untuk pengembangan dan penilaian):
 
 | Role | Email | Password | Hak Akses |
-|---|---|---|
-| Admin | `admin@example.com` | `admin12345` |[semua fitur]|
-| Kasir | `kasir@example.com` | `kasir12345` |[full acces pada fitur pembelian, lainnya hanya read dan no access]|
+| :--- | :--- | :--- | :--- |
+| **Admin** | `admin@example.com` | `admin12345` | Akses penuh ke seluruh fitur sistem. |
+| **Kasir** | `kasir@example.com` | `kasir12345` | Akses penuh pada fitur pembelian; fitur lain hanya lihat (*read*) atau tanpa akses (*no access*). |
