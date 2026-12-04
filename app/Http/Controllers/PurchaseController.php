@@ -7,6 +7,7 @@ use App\Models\Purchase;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
 class PurchaseController extends Controller
@@ -49,7 +50,7 @@ class PurchaseController extends Controller
         // Transaksi: data pembelian dan penambahan stok harus berhasil bersamaan.
         // Kalau salah satu gagal, keduanya dibatalkan (rollback).
         DB::transaction(function () use ($validated) {
-            Purchase::create($validated + ['user_id' => auth()->id()]);
+            Purchase::create($validated + ['user_id' => Auth::id()]);
 
             Fruit::findOrFail($validated['fruit_id'])
                 ->increment('stock', $validated['quantity']);
@@ -87,7 +88,7 @@ class PurchaseController extends Controller
 
     private function ensureAdmin(): void
     {
-        if (auth()->user()?->role !== 'admin') {
+        if (Auth::user()?->role !== 'admin') {
             abort(403, 'Akses pembelian hanya untuk Admin.');
         }
     }

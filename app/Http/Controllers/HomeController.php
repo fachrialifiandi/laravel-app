@@ -7,7 +7,6 @@ use App\Models\Fruit;
 use App\Models\Purchase;
 use App\Models\Sale;
 use App\Models\Supplier;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class HomeController extends Controller
@@ -23,7 +22,7 @@ class HomeController extends Controller
         $totalFruits = Fruit::count();
         $totalSuppliers = Supplier::count();
 
-        // Sesuaikan 'stock' jika kolom stok di tabel fruits bernama lain (misalnya 'stok')
+        
         $totalStock = Fruit::sum('stock');
 
         // Ringkasan jumlah transaksi & nominal dari quantity * unit_cost / unit_price
