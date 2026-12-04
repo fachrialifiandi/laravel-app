@@ -100,8 +100,6 @@ karena Bootstrap dimuat lewat CDN, jadi perlu koneksi internet saat membuka apli
 
 ## Akun Demo
 
-Dibuat otomatis oleh seeder (khusus untuk pengembangan dan penilaian):
-
 | Role | Email | Password | Hak Akses |
 | :--- | :--- | :--- | :--- |
 | **Admin** | `admin@example.com` | `admin12345` | Akses penuh ke seluruh fitur sistem. |
